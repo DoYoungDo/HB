@@ -6,6 +6,7 @@ import (
 
 	"hb/internal/app"
 	"hb/internal/command/conf"
+	"hb/internal/command/open"
 	"hb/internal/environment"
 
 	cmd "github.com/DoYoungDo/commander-go"
@@ -23,6 +24,7 @@ func main() {
 		Version(app.Version).
 		Description("hb 命令行应用")
 
+	open.New(hb)
 	conf.New(hb)
 
 	if err := hb.Parse(os.Args[1:]); err != nil {

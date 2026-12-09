@@ -13,6 +13,7 @@ import (
 
 const (
 	KeyEnvCheckOnStartup = "ENV_CHECK_ON_STARTUP"
+	KeyEnableHBuilderV   = "ENABLE_HBUILDERV"
 
 	KeyHXHome    = "HX_HOME"
 	KeyHXCLI     = "HX_CLI"
@@ -218,6 +219,9 @@ func applyInstallations(values setting.Setting, detected []installation) {
 func defaultCheckSetting(values setting.Setting) {
 	if strings.TrimSpace(values[KeyEnvCheckOnStartup]) == "" {
 		values[KeyEnvCheckOnStartup] = "false"
+	}
+	if strings.TrimSpace(values[KeyEnableHBuilderV]) == "" {
+		values[KeyEnableHBuilderV] = "false"
 	}
 }
 
