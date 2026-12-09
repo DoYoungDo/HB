@@ -5,6 +5,7 @@ import (
 	"os"
 
 	"hb/internal/app"
+	"hb/internal/command/conf"
 
 	cmd "github.com/DoYoungDo/commander-go"
 )
@@ -23,6 +24,8 @@ func main() {
 			}
 			fmt.Println(app.Greeting(name))
 		})
+
+	conf.New(hb)
 
 	if err := hb.Parse(os.Args[1:]); err != nil {
 		fmt.Fprintln(os.Stderr, "error:", err)
