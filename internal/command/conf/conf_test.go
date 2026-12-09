@@ -23,6 +23,9 @@ func TestNewRegistersCommands(t *testing.T) {
 	if err := hb.ParseStrict([]string{"conf", "set", "theme", "dark"}); err != nil {
 		t.Fatalf("hb conf set: %v", err)
 	}
+	if err := hb.ParseStrict([]string{"conf", "set", "lang", "zh-CN"}); err != nil {
+		t.Fatalf("hb conf set lang: %v", err)
+	}
 
 	path, err := setting.Path()
 	if err != nil {
@@ -38,6 +41,20 @@ func TestNewRegistersCommands(t *testing.T) {
 	}
 	if values["theme"] != "dark" {
 		t.Fatalf("theme = %q, want dark", values["theme"])
+	}
+
+	if err := hb.ParseStrict([]string{"conf", "del", "theme", "missing"}); err != nil {
+		t.Fatalf("hb conf del: %v", err)
+	}
+	values, err = setting.Load()
+	if err != nil {
+		t.Fatalf("load after delete: %v", err)
+	}
+	if _, ok := values["theme"]; ok {
+		t.Fatalf("theme was not deleted: %v", values)
+	}
+	if values["lang"] != "zh-CN" {
+		t.Fatalf("unrelated configuration was removed: %v", values)
 	}
 
 	if err := hb.ParseStrict([]string{"conf", "list"}); err != nil {

@@ -26,6 +26,9 @@ func New(parent *cmd.Command) *Conf {
 		Arguments("<key>", "配置键", nil).
 		Arguments("<value>", "配置值", nil).
 		ActionE(conf.set)
+	conf.command.Command("del", "删除配置").
+		Arguments("<key...>", "配置键", nil).
+		ActionE(conf.delete)
 	conf.command.Command("list", "列出配置").
 		ActionE(conf.list)
 	conf.command.Command("reset", "恢复出厂设置").
@@ -44,6 +47,31 @@ func (c *Conf) set(ctx *cmd.Context) error {
 	}
 
 	fmt.Fprintf(os.Stdout, "%s=%s\n", key, value)
+	return nil
+}
+
+func (c *Conf) delete(ctx *cmd.Context) error {
+	keys := make([]string, 0, len(ctx.Args()))
+	for _, arg := range ctx.Args() {
+		keys = append(keys, arg.ForceToString())
+	}
+
+	var removed []string
+	if err := setting.Update(func(values setting.Setting) error {
+		for _, key := range keys {
+			if _, ok := values[key]; ok {
+				delete(values, key)
+				removed = append(removed, key)
+			}
+		}
+		return nil
+	}); err != nil {
+		return err
+	}
+
+	for _, key := range removed {
+		fmt.Fprintf(os.Stdout, "已删除 %s\n", key)
+	}
 	return nil
 }
 
